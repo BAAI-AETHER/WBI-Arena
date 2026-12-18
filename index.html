@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WBI-Arena · Benchmarking Humanoid Whole-Body Intelligence in Physical Interaction</title>
+  <meta name="theme-color" content="#fbfbf9">
+  <meta name="description" content="Compare humanoid controllers on 600 synchronized motion–force sequences and explore 10,080 closed-loop episodes across four physical tasks in simulation.">
+  <link rel="canonical" href="https://baai-aether.github.io/WBI-Arena/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="WBI-Arena · Humanoid Whole-Body Intelligence">
+  <meta property="og:description" content="A benchmark for humanoid physical interaction, from tracking under load to autonomous manipulation.">
+  <meta property="og:url" content="https://baai-aether.github.io/WBI-Arena/">
+  <meta property="og:image" content="https://baai-aether.github.io/WBI-Arena/assets/images/overview.jpg">
+  <meta property="og:image:alt" content="Four closed-loop tasks and six motion–force replay tasks in WBI-Arena.">
+  <meta name="citation_title" content="WBI-Arena: Benchmarking Humanoid Whole-Body Intelligence in Physical Interaction">
+  <meta name="citation_author" content="Chenhao Yu">
+  <meta name="citation_author" content="Hongwu Wang">
+  <meta name="citation_author" content="Weitao Zhang">
+  <meta name="citation_author" content="Youhao Hu">
+  <meta name="citation_author" content="Jiachen Zhang">
+  <meta name="citation_author" content="Gangyang Li">
+  <meta name="citation_author" content="Alois Knoll">
+  <meta name="citation_author" content="Shaqi Luo">
+  <meta name="citation_date" content="2026/12/16">
+  <meta name="citation_arxiv_id" content="2607.06052">
+  <meta name="citation_doi" content="10.48550/arXiv.2607.06052">
+  <meta name="citation_abstract_html_url" content="https://arxiv.org/abs/2607.06052v2">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2607.06052v2">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="preload" href="assets/fonts/playfair-display.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/images/force-replay.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#overview">Skip to the paper</a>
+  <div class="page">
+    <aside class="rail" aria-label="Project navigation">
+      <div class="rail-inner">
+        <div class="rail-top">
+          <a class="monogram" href="#top" aria-label="WBI-Arena home">WBI<span>-Arena</span></a>
+          <button type="button" id="menu-toggle" aria-expanded="false" aria-controls="contents" hidden>
+            Contents <span class="menu-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+        <nav id="contents" aria-label="On this page">
+          <p class="rail-heading">Contents</p>
+          <ul>
+            <li><a href="#overview" aria-current="location">Overview</a></li>
+            <li><a href="#abstract">Abstract</a></li>
+            <li><a href="#framework">Framework</a></li>
+            <li><a href="#replay">Force replay</a></li>
+            <li><a href="#closed-loop">Closed loop</a></li>
+            <li><a href="#rollouts">Matched rollouts</a></li>
+            <li><a href="#citation">Citation</a></li>
+          </ul>
+        </nav>
+      </div>
+    </aside>
+
+    <main>
+      <section class="hero" id="overview" aria-labelledby="project-title">
+        <div class="publication"><span>BAAI &amp; TUM</span><time datetime="2026-12-16">16 Dec 2026 · v2</time></div>
+        <h1 id="project-title">WBI-<span>Arena</span></h1>
+        <p class="subtitle">Benchmarking Humanoid <span>Whole-Body</span> <span class="subtitle-end">Intelligence in Physical Interaction</span></p>
+        <p class="authors">
+          <span>Chenhao Yu<sup>1,*</sup></span>, <span>Hongwu Wang<sup>1,*</sup></span>, <span>Weitao Zhang<sup>1,*</sup></span>,
+          <span>Youhao Hu<sup>1</sup></span>, <span>Jiachen Zhang<sup>1</sup></span>, <span>Gangyang Li<sup>1</sup></span>,
+          <span>Alois Knoll<sup>2</sup></span>, <span>Shaqi Luo<sup>1,†</sup></span>
+        </p>
+        <p class="affiliations"><span><sup>1</sup> Beijing Academy of Artificial Intelligence</span><span><sup>2</sup> Technical University of Munich</span></p>
+        <p class="credits"><span>* Equal contribution</span><span>† Corresponding author</span></p>
+        <div class="resources">
+          <a class="button primary" href="https://arxiv.org/abs/2607.06052v2" target="_blank" rel="noopener"><span class="paper-icon" aria-hidden="true"></span> Paper on arXiv</a>
+          <a class="button" href="assets/WBI-Arena.pdf" target="_blank" rel="noopener">PDF</a>
+          <a class="button" href="#citation">BibTeX</a>
+        </div>
+        <div class="gallery">
+          <div class="tabs modes" role="tablist" aria-label="Evaluation mode" hidden>
+            <button type="button" id="replay-tab" role="tab" aria-controls="replay-preview">Force replay <span>600 sequences</span></button>
+            <button type="button" id="goal-tab" role="tab" aria-controls="goal-preview">Closed loop <span>10,080 episodes</span></button>
+          </div>
+          <figure id="replay-preview" class="preview">
+            <div class="frames six" role="group" aria-label="Six reference tasks under measured hand forces">
+              <div class="frame"><span>Table wiping</span></div>
+              <div class="frame"><span>Container lifting</span></div>
+              <div class="frame"><span>Container lowering</span></div>
+              <div class="frame"><span>Chair pushing</span></div>
+              <div class="frame"><span>Chair pulling</span></div>
+              <div class="frame"><span>Cooperative carrying</span></div>
+            </div>
+            <figcaption>Four controllers follow the same human motions under identical hand loads. Blue arrows show the direction of the forces applied to the simulated G1.</figcaption>
+          </figure>
+          <figure id="goal-preview" class="preview">
+            <div class="frames four" role="group" aria-label="Four goal-driven tasks with object paths and robot head-camera views">
+              <div class="frame"><span>Box placement</span></div>
+              <div class="frame"><span>Cart pushing</span></div>
+              <div class="frame"><span>Pump pressing</span></div>
+              <div class="frame"><span>Cart pulling</span></div>
+            </div>
+            <figcaption>Seven policies pair with two controllers across three difficulty levels. Orange arrows trace object motion, and the insets show the robot’s view.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="chapter" id="abstract" aria-labelledby="abstract-title">
+        <h2 id="abstract-title">Abstract</h2>
+        <p class="lead">A robot can grasp a heavy box with both hands and still fail to lift it. Where does the task break down?</p>
+        <p class="prose">WBI-Arena measures how closely a humanoid follows a motion under a known load, then tests how a policy and controller work together to move an object. By recording contact and object motion throughout each attempt, the benchmark shows where progress stops.</p>
+        <details>
+          <summary>Read the full abstract</summary>
+          <div class="prose detail-body">
+            <p>Humanoid physical interaction demands coordinated whole-body control under sustained contact and force. Yet policies induce distinct contact timings and loads that confound controller comparison, whereas fixed-load replay omits autonomous interaction.</p>
+            <p>We present WBI-Arena, a unified benchmark for humanoid whole-body intelligence in physical interaction, pairing reference-driven force replay with goal-driven closed-loop evaluation. Its reference-driven mode replays 600 synchronized human motion–force sequences across six tasks under identical hand-frame loads. Its goal-driven mode tests policies across four tiered tasks while logging contact, object motion, and outcomes. We evaluate four whole-body controllers under prescribed loads and seven policies across two controllers over 10,080 closed-loop episodes.</p>
+            <p>Results show that temporal load structure affects tracking, replay rankings do not uniformly transfer to closed-loop tasks, and process logs expose contact-to-motion bottlenecks missed by binary success. By uniting synchronized force replay with process-level diagnostics, WBI-Arena establishes a reproducible basis for analyzing and improving humanoid physical interaction.</p>
+          </div>
+        </details>
+      </section>
+
+      <section class="chapter" id="framework" aria-labelledby="framework-title">
+        <h2 id="framework-title">Evaluation framework</h2>
+        <p class="prose">Both modes use a simulated Unitree G1. In <strong>mjlab</strong>, the controller follows a recorded motion as the simulator applies synchronized forces to both hands. In <strong>Isaac Lab</strong>, a policy uses a language instruction, camera images and the robot’s own state to generate motion. Contact with the object determines the forces.</p>
+        <figure class="paper-figure">
+          <a href="assets/images/framework.webp" target="_blank" rel="noopener" aria-label="Open the full-size evaluation framework">
+            <img src="assets/images/framework.webp" width="2133" height="1247" loading="lazy" alt="The upper diagram shows a chair-pushing reference, measured hand forces and tracking error. The lower diagram shows a pump-pressing instruction, a policy and a measured pump stroke.">
+          </a>
+          <figcaption>The two modes share whole-body controllers. Force replay measures tracking and survival. Closed-loop evaluation measures contact, object movement and task completion.</figcaption>
+        </figure>
+      </section>
+
+      <section class="chapter" id="replay" aria-labelledby="replay-title">
+        <h2 id="replay-title">Force replay</h2>
+        <p class="prose">Each task has 100 synchronized motion–force sequences. The Force-Aware Tracking Score (FATS) combines posture accuracy with the fraction of the sequence completed. Errors during high-force intervals carry the most weight.</p>
+        <div class="table-scroll">
+          <table class="replay-table">
+            <caption>FATS at measured load (α = 1) · Higher is better</caption>
+            <thead><tr><th scope="col">Reference task</th><th scope="col">THOR2</th><th scope="col">TWIST2</th><th scope="col">GMT</th><th scope="col">SONIC</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Table wiping</th><td>85.83</td><td>80.88</td><td>72.83</td><td>76.64</td></tr>
+              <tr><th scope="row">Container lowering</th><td>81.83</td><td>79.06</td><td>78.85</td><td>67.19</td></tr>
+              <tr><th scope="row">Container lifting</th><td>88.10</td><td>83.76</td><td>78.01</td><td>80.14</td></tr>
+              <tr><th scope="row">Chair pulling</th><td>74.94</td><td>68.70</td><td>65.11</td><td>67.73</td></tr>
+              <tr><th scope="row">Chair pushing</th><td>76.84</td><td>51.68</td><td>51.58</td><td>49.65</td></tr>
+              <tr><th scope="row">Cooperative carrying</th><td>82.65</td><td>78.64</td><td>78.87</td><td>77.98</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row">Six-task mean</th><td>81.70</td><td>73.79</td><td>70.87</td><td>69.89</td></tr></tfoot>
+          </table>
+        </div>
+        <p class="result-note">THOR2 led all six replay tasks. Chair pushing produced the largest gap between controllers, with 27.19 points separating THOR2 and SONIC.</p>
+      </section>
+
+      <section class="chapter" id="closed-loop" aria-labelledby="closed-title">
+        <h2 id="closed-title">Closed-loop results</h2>
+        <p class="prose">Across 10,080 episodes, 2,497 reached the goal (24.8%). Each cell below shows the percentage of successes on 60 held-out scenes. The same initial scenes are used across policies and difficulty levels within each task.</p>
+        <div class="tabs results-tabs" role="tablist" aria-label="Closed-loop task" hidden>
+          <button type="button" id="results-box-tab" role="tab" aria-controls="results-box">Box placement</button>
+          <button type="button" id="results-push-tab" role="tab" aria-controls="results-push">Cart pushing</button>
+          <button type="button" id="results-pump-tab" role="tab" aria-controls="results-pump">Pump pressing</button>
+          <button type="button" id="results-pull-tab" role="tab" aria-controls="results-pull">Cart pulling</button>
+        </div>
+        <div class="task-results" id="results-box">
+          <p class="goal"><strong>Box placement.</strong> Place the box on the target shelf.</p>
+          <div class="comparison">
+            <table class="heatmap">
+              <caption>SONIC <span>Success (%)</span></caption>
+              <thead><tr><th scope="col">Policy</th><th scope="col">0.25 kg</th><th scope="col">1 kg</th><th scope="col">4 kg</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">π0.5</th><td style="--score:51.7%">51.7</td><td style="--score:40.0%">40.0</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">GR00T N1.7</th><td style="--score:58.3%">58.3</td><td style="--score:21.7%">21.7</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">GigaWorld-Policy</th><td style="--score:35.0%">35.0</td><td style="--score:25.0%">25.0</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">Fast-WAM</th><td style="--score:40.0%">40.0</td><td style="--score:28.3%">28.3</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">LingBot-VLA 2.0</th><td style="--score:63.3%">63.3</td><td style="--score:45.0%">45.0</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">InternVLA-A1.5</th><td style="--score:50.0%">50.0</td><td style="--score:31.7%">31.7</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">Xiaomi-Robotics-1</th><td style="--score:58.3%">58.3</td><td style="--score:58.3%">58.3</td><td style="--score:0.0%">0.0</td></tr>
+              </tbody>
+            </table>
+            <table class="heatmap">
+              <caption>THOR2 <span>Success (%)</span></caption>
+              <thead><tr><th scope="col">Policy</th><th scope="col">0.25 kg</th><th scope="col">1 kg</th><th scope="col">4 kg</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">π0.5</th><td style="--score:20.0%">20.0</td><td style="--score:6.7%">6.7</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">GR00T N1.7</th><td style="--score:5.0%">5.0</td><td style="--score:3.3%">3.3</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">GigaWorld-Policy</th><td style="--score:30.0%">30.0</td><td style="--score:20.0%">20.0</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">Fast-WAM</th><td style="--score:0.0%">0.0</td><td style="--score:0.0%">0.0</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">LingBot-VLA 2.0</th><td style="--score:13.3%">13.3</td><td style="--score:5.0%">5.0</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">InternVLA-A1.5</th><td style="--score:15.0%">15.0</td><td style="--score:11.7%">11.7</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">Xiaomi-Robotics-1</th><td style="--score:35.0%">35.0</td><td style="--score:20.0%">20.0</td><td style="--score:6.7%">6.7</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="result-note">At 0.25 kg, all seven policies achieved higher placement success with SONIC, even though THOR2 led every force replay task.</p>
+        </div>
+        <div class="task-results" id="results-push">
+          <p class="goal"><strong>Cart pushing.</strong> Push the cart forward by one metre.</p>
+          <div class="comparison">
+            <table class="heatmap">
+              <caption>SONIC <span>Success (%)</span></caption>
+              <thead><tr><th scope="col">Policy</th><th scope="col">10 kg</th><th scope="col">50 kg</th><th scope="col">140 kg</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">π0.5</th><td style="--score:3.3%">3.3</td><td style="--score:0.0%">0.0</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">GR00T N1.7</th><td style="--score:13.3%">13.3</td><td style="--score:6.7%">6.7</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">GigaWorld-Policy</th><td style="--score:35.0%">35.0</td><td style="--score:16.7%">16.7</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">Fast-WAM</th><td style="--score:13.3%">13.3</td><td style="--score:3.3%">3.3</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">LingBot-VLA 2.0</th><td style="--score:18.3%">18.3</td><td style="--score:6.7%">6.7</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">InternVLA-A1.5</th><td style="--score:53.3%">53.3</td><td style="--score:31.7%">31.7</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">Xiaomi-Robotics-1</th><td style="--score:40.0%">40.0</td><td style="--score:25.0%">25.0</td><td style="--score:1.7%">1.7</td></tr>
+              </tbody>
+            </table>
+            <table class="heatmap">
+              <caption>THOR2 <span>Success (%)</span></caption>
+              <thead><tr><th scope="col">Policy</th><th scope="col">10 kg</th><th scope="col">50 kg</th><th scope="col">140 kg</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">π0.5</th><td style="--score:8.3%">8.3</td><td style="--score:3.3%">3.3</td><td style="--score:1.7%">1.7</td></tr>
+                <tr><th scope="row">GR00T N1.7</th><td style="--score:33.3%">33.3</td><td style="--score:31.7%">31.7</td><td style="--score:18.3%">18.3</td></tr>
+                <tr><th scope="row">GigaWorld-Policy</th><td style="--score:40.0%">40.0</td><td style="--score:55.0%">55.0</td><td style="--score:38.3%">38.3</td></tr>
+                <tr><th scope="row">Fast-WAM</th><td style="--score:38.3%">38.3</td><td style="--score:35.0%">35.0</td><td style="--score:25.0%">25.0</td></tr>
+                <tr><th scope="row">LingBot-VLA 2.0</th><td style="--score:60.0%">60.0</td><td style="--score:58.3%">58.3</td><td style="--score:61.7%">61.7</td></tr>
+                <tr><th scope="row">InternVLA-A1.5</th><td style="--score:30.0%">30.0</td><td style="--score:46.7%">46.7</td><td style="--score:45.0%">45.0</td></tr>
+                <tr><th scope="row">Xiaomi-Robotics-1</th><td style="--score:61.7%">61.7</td><td style="--score:75.0%">75.0</td><td style="--score:73.3%">73.3</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="result-note">At a 140 kg payload, Xiaomi-Robotics-1 reached 73.3% with THOR2 and 1.7% with SONIC.</p>
+        </div>
+        <div class="task-results" id="results-pump">
+          <p class="goal"><strong>Pump pressing.</strong> Press the handle down 10 cm while staying upright. The spring starts with a 10 N preload.</p>
+          <div class="comparison">
+            <table class="heatmap">
+              <caption>SONIC <span>Success (%)</span></caption>
+              <thead><tr><th scope="col">Policy</th><th scope="col">120 N/m</th><th scope="col">300 N/m</th><th scope="col">500 N/m</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">π0.5</th><td style="--score:5.0%">5.0</td><td style="--score:3.3%">3.3</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">GR00T N1.7</th><td style="--score:10.0%">10.0</td><td style="--score:1.7%">1.7</td><td style="--score:1.7%">1.7</td></tr>
+                <tr><th scope="row">GigaWorld-Policy</th><td style="--score:38.3%">38.3</td><td style="--score:33.3%">33.3</td><td style="--score:26.7%">26.7</td></tr>
+                <tr><th scope="row">Fast-WAM</th><td style="--score:1.7%">1.7</td><td style="--score:10.0%">10.0</td><td style="--score:3.3%">3.3</td></tr>
+                <tr><th scope="row">LingBot-VLA 2.0</th><td style="--score:6.7%">6.7</td><td style="--score:11.7%">11.7</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">InternVLA-A1.5</th><td style="--score:51.7%">51.7</td><td style="--score:46.7%">46.7</td><td style="--score:45.0%">45.0</td></tr>
+                <tr><th scope="row">Xiaomi-Robotics-1</th><td style="--score:41.7%">41.7</td><td style="--score:31.7%">31.7</td><td style="--score:28.3%">28.3</td></tr>
+              </tbody>
+            </table>
+            <table class="heatmap">
+              <caption>THOR2 <span>Success (%)</span></caption>
+              <thead><tr><th scope="col">Policy</th><th scope="col">120 N/m</th><th scope="col">300 N/m</th><th scope="col">500 N/m</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">π0.5</th><td style="--score:26.7%">26.7</td><td style="--score:25.0%">25.0</td><td style="--score:26.7%">26.7</td></tr>
+                <tr><th scope="row">GR00T N1.7</th><td style="--score:55.0%">55.0</td><td style="--score:51.7%">51.7</td><td style="--score:53.3%">53.3</td></tr>
+                <tr><th scope="row">GigaWorld-Policy</th><td style="--score:71.7%">71.7</td><td style="--score:68.3%">68.3</td><td style="--score:71.7%">71.7</td></tr>
+                <tr><th scope="row">Fast-WAM</th><td style="--score:25.0%">25.0</td><td style="--score:21.7%">21.7</td><td style="--score:21.7%">21.7</td></tr>
+                <tr><th scope="row">LingBot-VLA 2.0</th><td style="--score:36.7%">36.7</td><td style="--score:40.0%">40.0</td><td style="--score:36.7%">36.7</td></tr>
+                <tr><th scope="row">InternVLA-A1.5</th><td style="--score:56.7%">56.7</td><td style="--score:53.3%">53.3</td><td style="--score:56.7%">56.7</td></tr>
+                <tr><th scope="row">Xiaomi-Robotics-1</th><td style="--score:65.0%">65.0</td><td style="--score:65.0%">65.0</td><td style="--score:68.3%">68.3</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="result-note">At 500 N/m, GigaWorld-Policy reached 71.7% with THOR2 and 26.7% with SONIC.</p>
+        </div>
+        <div class="task-results" id="results-pull">
+          <p class="goal"><strong>Cart pulling.</strong> Pull the cart by one metre.</p>
+          <div class="comparison">
+            <table class="heatmap">
+              <caption>SONIC <span>Success (%)</span></caption>
+              <thead><tr><th scope="col">Policy</th><th scope="col">25 kg</th><th scope="col">50 kg</th><th scope="col">110 kg</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">π0.5</th><td style="--score:11.7%">11.7</td><td style="--score:15.0%">15.0</td><td style="--score:11.7%">11.7</td></tr>
+                <tr><th scope="row">GR00T N1.7</th><td style="--score:16.7%">16.7</td><td style="--score:18.3%">18.3</td><td style="--score:5.0%">5.0</td></tr>
+                <tr><th scope="row">GigaWorld-Policy</th><td style="--score:0.0%">0.0</td><td style="--score:0.0%">0.0</td><td style="--score:0.0%">0.0</td></tr>
+                <tr><th scope="row">Fast-WAM</th><td style="--score:3.3%">3.3</td><td style="--score:1.7%">1.7</td><td style="--score:1.7%">1.7</td></tr>
+                <tr><th scope="row">LingBot-VLA 2.0</th><td style="--score:31.7%">31.7</td><td style="--score:16.7%">16.7</td><td style="--score:13.3%">13.3</td></tr>
+                <tr><th scope="row">InternVLA-A1.5</th><td style="--score:43.3%">43.3</td><td style="--score:35.0%">35.0</td><td style="--score:11.7%">11.7</td></tr>
+                <tr><th scope="row">Xiaomi-Robotics-1</th><td style="--score:41.7%">41.7</td><td style="--score:26.7%">26.7</td><td style="--score:11.7%">11.7</td></tr>
+              </tbody>
+            </table>
+            <table class="heatmap">
+              <caption>THOR2 <span>Success (%)</span></caption>
+              <thead><tr><th scope="col">Policy</th><th scope="col">25 kg</th><th scope="col">50 kg</th><th scope="col">110 kg</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">π0.5</th><td style="--score:18.3%">18.3</td><td style="--score:15.0%">15.0</td><td style="--score:15.0%">15.0</td></tr>
+                <tr><th scope="row">GR00T N1.7</th><td style="--score:28.3%">28.3</td><td style="--score:35.0%">35.0</td><td style="--score:30.0%">30.0</td></tr>
+                <tr><th scope="row">GigaWorld-Policy</th><td style="--score:15.0%">15.0</td><td style="--score:20.0%">20.0</td><td style="--score:18.3%">18.3</td></tr>
+                <tr><th scope="row">Fast-WAM</th><td style="--score:15.0%">15.0</td><td style="--score:10.0%">10.0</td><td style="--score:6.7%">6.7</td></tr>
+                <tr><th scope="row">LingBot-VLA 2.0</th><td style="--score:23.3%">23.3</td><td style="--score:20.0%">20.0</td><td style="--score:25.0%">25.0</td></tr>
+                <tr><th scope="row">InternVLA-A1.5</th><td style="--score:28.3%">28.3</td><td style="--score:33.3%">33.3</td><td style="--score:21.7%">21.7</td></tr>
+                <tr><th scope="row">Xiaomi-Robotics-1</th><td style="--score:60.0%">60.0</td><td style="--score:50.0%">50.0</td><td style="--score:55.0%">55.0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="result-note">At 110 kg, Xiaomi-Robotics-1 reached 55.0% with THOR2. The highest score on SONIC was 13.3%, with LingBot-VLA 2.0.</p>
+        </div>
+        <p class="source-note">Task success (%) from <a href="assets/WBI-Arena.pdf#page=6" target="_blank" rel="noopener">Table II</a>. Each column gives the box mass, cart payload or pump stiffness. Darker cells indicate higher success.</p>
+      </section>
+
+      <section class="chapter" id="rollouts" aria-labelledby="rollouts-title">
+        <h2 id="rollouts-title">Matched rollouts</h2>
+        <p class="prose">Each pair of simulations starts from the same scene and camera view. The frames show individual attempts, while the curves report how often each group reached successive milestones.</p>
+        <div class="tabs" role="tablist" aria-label="Rollout comparison" hidden>
+          <button type="button" id="box-tab" role="tab" aria-controls="box-example">Box placement</button>
+          <button type="button" id="pump-tab" role="tab" aria-controls="pump-example">Pump pressing</button>
+          <button type="button" id="cart-tab" role="tab" aria-controls="cart-example">Cart pushing</button>
+        </div>
+        <figure class="paper-figure" id="box-example">
+          <a href="assets/images/milestones-box.webp" target="_blank" rel="noopener" aria-label="Open the full-size box placement comparison">
+            <img src="assets/images/milestones-box.webp" width="2225" height="518" loading="lazy" alt="On SONIC the light box reaches the shelf, while the heavy box is dropped. The graph compares contact, lifting and shelf placement.">
+          </a>
+          <figcaption><strong>Changing the load.</strong> On SONIC, both hands touched the box in about 89% of trials at either mass. Increasing the mass from 0.25 kg to 4 kg reduced the number of lifts reaching 5 cm from 282 to 88 out of 420 attempts. The curves require a 5 cm lift before placement, so their final rates use a stricter criterion than the task success table.</figcaption>
+        </figure>
+        <figure class="paper-figure" id="pump-example">
+          <a href="assets/images/milestones-pump.webp" target="_blank" rel="noopener" aria-label="Open the full-size pump pressing comparison">
+            <img src="assets/images/milestones-pump.webp" width="2225" height="518" loading="lazy" alt="GigaWorld-Policy presses the pump to completion and Fast-WAM times out. The largest gap appears at the first centimetre of travel.">
+          </a>
+          <figcaption><strong>Changing the policy.</strong> With THOR2 and a 300 N/m spring, GigaWorld-Policy pressed the pump past 1 cm in 45 of 60 trials. Fast-WAM did so in 15. Once past that point, the two policies finished 41 of 45 and 13 of 15 attempts, respectively.</figcaption>
+        </figure>
+        <figure class="paper-figure" id="cart-example">
+          <a href="assets/images/milestones-cart.webp" target="_blank" rel="noopener" aria-label="Open the full-size cart pushing comparison">
+            <img src="assets/images/milestones-cart.webp" width="2225" height="518" loading="lazy" alt="Fast-WAM pushes a 140 kg cart with THOR2 or SONIC. The THOR2 example succeeds and the SONIC example stops after 0.31 metres.">
+          </a>
+          <figcaption><strong>Changing the controller.</strong> With a 140 kg cart payload, Fast-WAM sustained a grasp over 0.5 m of travel in 17 of 60 trials with THOR2 and 0 of 60 with SONIC. Of the 17 THOR2 trials that reached this milestone, 15 completed the full push.</figcaption>
+        </figure>
+      </section>
+
+      <section class="chapter" id="citation" aria-labelledby="citation-title">
+        <h2 id="citation-title">Citation</h2>
+        <div class="citation-box">
+          <div class="citation-tools"><span>BibTeX</span><div>
+            <button type="button" id="copy-citation" hidden>Copy</button>
+            <a href="assets/wbi-arena.bib" download>Download .bib</a>
+          </div></div>
+          <pre><code id="bibtex">@misc{yu2026wbiarenabenchmarkinghumanoidwholebody,
+  title         = {{WBI-Arena}: Benchmarking Humanoid Whole-Body Intelligence in Physical Interaction},
+  author        = {Chenhao Yu and Hongwu Wang and Weitao Zhang and Youhao Hu and Jiachen Zhang and Gangyang Li and Alois Knoll and Shaqi Luo},
+  year          = {2026},
+  eprint        = {2607.06052},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2607.06052}
+}</code></pre>
+        </div>
+        <p class="sr-only" id="copy-status" role="status"></p>
+      </section>
+      <footer>
+        <span>WBI-Arena · BAAI &amp; TUM</span>
+        <a href="https://github.com/BAAI-AETHER/WBI-Arena" target="_blank" rel="noopener">Website source</a>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
